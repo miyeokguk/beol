@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>흥부전 방탈출 - 완전판</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        /* 게임 전환 애니메이션 */
+        .game-transition {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease-in-out;
+        }
+
+        .game-transition.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .game-transition.fade-out {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        /* 첫 번째 게임 스타일 */
+        #game1 {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            border: 3px solid #00b894;
+        }
+
+        #game1 .card {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+        }
+
+        #game1 h3 {
+            font-size: 2.2rem;
+            color: #00b894;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            font-weight: bold;
+        }
+
+        #game1 .hint {
+            font-size: 1rem;
+            color: #636e72;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px dashed #6c757d;
+        }
+
+        #game1 .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        #game1 .btn {
+            background: #74b9ff;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        #game1 .btn:hover {
+            background: #0984e3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        #game1 .btn.active {
+            background: #00b894;
+            transform: scale(0.95);
+        }
+
+        #game1 .btn.dupe {
+            animation: shake 0.3s ease-in-out;
+            background: #e17055;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        #game1 .row {
+            display: flex;
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        #game1 .wide {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: bold;
+        }
+
+        #game1 .open {
+            background: linear-gradient(180deg, #ffb000, #f39a00);
+            color: #2b2b2b;
+            box-shadow: 0 3px 8px rgba(255, 176, 0, 0.25);
+        }
+
+        #game1 .reset, #game1 .back {
+            background: #4a403a;
+            color: #f3f0ee;
+            border: 2px solid #5a4d45;
+        }
+
+        #game1 .msg {
+            display: none;
+            margin-top: 8px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        #game1 .msg.ok {
+            color: #a7ffb3;
+        }
+
+        #game1 .msg.err {
+            color: #ffb3b3;
+        }
+
+        #game1 .next {
+            display: none;
+            margin-top: 8px;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 900;
+            color: #172a67;
+            background: #eef3ff;
+            border: 1px solid #cddcff;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        /* 두 번째 게임 스타일 */
+        #game2 {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+            border: 3px solid #d63031;
+            margin: 10px 0;
+            display: none;
+        }
+
+        #game2 .title {
+            font-size: 2.5rem;
+            color: #d63031;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            font-weight: bold;
+        }
+
+        #game2 .subtitle {
+            font-size: 1.2rem;
+            color: #636e72;
+            margin-bottom: 20px;
+        }
+
+        #game2 .story-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #856404;
+        }
+
+        #game2 .game-area {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            border: 3px solid #2d3436;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0;
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.2) 0%, transparent 50%);
+        }
+
+        #game2 .nolbu {
+            width: 50px;
+            height: 50px;
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: all 0.1s ease;
+            z-index: 10;
+        }
+
+        #game2 .punishment {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fall linear;
+            z-index: 5;
+        }
+
+        @keyframes fall {
+            from { top: -50px; }
+            to { top: 450px; }
+        }
+
+        #game2 .gourd {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3rem;
+            animation: shake-gourd 0.5s infinite alternate;
+        }
+
+        @keyframes shake-gourd {
+            0% { transform: translateX(-50%) rotate(-2deg); }
+            100% { transform: translateX(-50%) rotate(2deg); }
+        }
+
+        #game2 .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 300px;
+            margin: 20px auto;
+        }
+
+        #game2 .control-btn {
+            width: 80px;
+            height: 60px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        #game2 .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        #game2 .up { background: #74b9ff; color: white; grid-column: 2; }
+        #game2 .left { background: #fd79a8; color: white; grid-column: 1; grid-row: 2; }
+        #game2 .down { background: #fdcb6e; color: white; grid-column: 2; grid-row: 2; }
+        #game2 .right { background: #55a3ff; color: white; grid-column: 3; grid-row: 2; }
+
+        #game2 .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        #game2 .score { color: #00b894; }
+        #game2 .lives { color: #e17055; }
+        #game2 .level { color: #6c5ce7; }
+
+        #game2 .start-btn, #game2 .restart-btn {
+            background: #00b894;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.2s ease;
+            font-weight: bold;
+        }
+
+        #game2 .start-btn:hover, #game2 .restart-btn:hover {
+            background: #00a085;
+            transform: translateY(-2px);
+        }
+
+        #game2 .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(214, 48, 49, 0.95);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: none;
+            z-index: 20;
+        }
+
+        #game2 .instructions {
+            background: #f8f9fa;
+            border: 2px dashed #6c757d;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: 0.9rem;
+            color: #495057;
+        }
+
+        /* 반응형 디자인 */
+        @media (max-width: 768px) {
+            body { padding: 5px; }
+            
+            #game1, #game2 {
+                padding: 15px;
+                margin: 5px 0;
+            }
+            
+            #game1 h3, #game2 .title {
+                font-size: 1.8rem;
+                margin-bottom: 5px;
+            }
+            
+            #game2 .game-area {
+                height: 280px;
+                margin: 15px 0;
+            }
+            
+            #game2 .control-btn {
+                width: 55px;
+                height: 45px;
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-height: 600px) {
+            #game1 .msg {
+                margin-top: 5px;
+                font-size: 0.85rem;
+            }
+            
+            #game1 .next {
+                margin-top: 5px;
+                padding: 8px 10px;
+                font-size: 0.85rem;
+                border-radius: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 첫 번째 게임: 흥부전 방탈출 -->
+    <div id="game1" class="game-transition active">
+        <main class="card" aria-live="polite">
+            <h3 id="q2-title">흥부전 방탈출</h3>
+            <p class="hint" id="q2-hint">다음 중 놀부가 흥부를 도와줄 수 없는 이유를 설명하면서 언급한 동물만 모두 고르면?</p>
+
+            <section class="grid" id="q2-grid" aria-label="선택 버튼"></section>
+
+            <section class="row">
+                <button type="button" class="wide back" id="q2-back">← (마지막 되돌리기)</button>
+                <button type="button" class="wide reset" id="q2-reset">다시하기</button>
+                <button type="button" class="wide open" id="q2-open">정답 확인하기</button>
+            </section>
+
+            <div class="msg ok" id="q2-ok"></div>
+            <div class="msg err" id="q2-err"></div>
+            <button class="next" id="q2-next">다음 게임으로 →</button>
+        </main>
+    </div>
+
+    <!-- 두 번째 게임: 놀부의 시련 -->
+    <div id="game2" class="game-transition">
+        <h1 class="title">⚡ 놀부의 시련</h1>
+        <p class="subtitle">벌 피하기 게임</p>
+        
+        <div class="story-box">
+            <p>욕심쟁이 놀부가 제비 다리를 일부러 부러뜨려서 치료해 주었더니...<br>
+            박에서 온갖 벌들이 쏟아져 나왔어요! 😱<br>
+            놀부를 조작해서 떨어지는 벌들을 피해보세요!</p>
+        </div>
+
+        <div class="game-info">
+            <div class="score">점수: <span id="score">0</span></div>
+            <div class="level">레벨: <span id="level">1</span></div>
+            <div class="lives">생명: <span id="lives">❤️❤️❤️</span></div>
+        </div>
+
+        <div class="game-area" id="gameArea">
+            <div class="gourd">🎃</div>
+            <svg class="nolbu" id="nolbu" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="25" r="12" fill="#fdbcb4" stroke="#333" stroke-width="1"/>
+                <path d="M38 18 Q50 12 62 18 Q58 15 50 15 Q42 15 38 18" fill="#2c1810"/>
+                <path d="M42 20 L50 25 L46 23 Z" fill="#333"/>
+                <path d="M58 20 L50 25 L54 23 Z" fill="#333"/>
+                <circle cx="50" cy="26" r="1" fill="#f4a688"/>
+                <path d="M45 30 Q50 28 55 30" stroke="#333" stroke-width="1" fill="none"/>
+                <rect x="42" y="37" width="16" height="25" rx="3" fill="#e74c3c" stroke="#333" stroke-width="1"/>
+                <ellipse cx="38" cy="45" rx="4" ry="8" fill="#fdbcb4" stroke="#333" stroke-width="1"/>
+                <ellipse cx="62" cy="45" rx="4" ry="8" fill="#fdbcb4" stroke="#333" stroke-width="1"/>
+                <rect x="45" y="62" width="4" height="15" fill="#2c3e50" stroke="#333" stroke-width="1"/>
+                <rect x="51" y="62" width="4" height="15" fill="#2c3e50" stroke="#333" stroke-width="1"/>
+                <ellipse cx="47" cy="80" rx="3" ry="2" fill="#34495e"/>
+                <ellipse cx="53" cy="80" rx="3" ry="2" fill="#34495e"/>
+                <rect x="44" y="40" width="12" height="2" fill="#c0392b"/>
+                <circle cx="50" cy="50" r="2" fill="#f39c12"/>
+            </svg>
+            
+            <div class="game-over" id="gameOver">
+                <div>게임 오버!</div>
+                <div style="font-size: 1rem; margin: 10px 0;">놀부가 벌을 받았어요... 😵</div>
+                <div style="font-size: 1rem;">최종 점수: <span id="finalScore">0</span></div>
+                <button class="restart-btn" onclick="restartGame()">다시 시작</button>
+            </div>
+            
+            <div class="game-over" id="gameWin" style="background: rgba(0, 184, 148, 0.95);">
+                <div>🎉✨ 축하합니다! ✨🎉</div>
+                <div style="font-size: 0.9rem; line-height: 1.4; margin: 15px 0; text-align: left;">
+                    놀부는 박을 타서 오히려 벌을 받고 재산을 모두 빼앗겼어요. 하지만 동생 흥부가 형을 위로하고 재산을 나누어 주며 우애롭게 지냈답니다! 🏠💕<br><br>
+                    🎊 방탈출 성공! 🎊<br>
+                    미정쌤께 소식을 알리고 도장을 받아갑시다~ 🏆
+                </div>
+                <div style="font-size: 1rem;">최종 점수: <span id="winScore">0</span></div>
+                <button class="restart-btn" onclick="restartGame()">다시 시작</button>
+            </div>
+        </div>
+
+        <div class="instructions">
+            💡 조작법: WASD 키 또는 화살표 키, 아래 버튼으로 놀부를 움직이세요!<br>
+            🎯 목표: 떨어지는 벌들을 피해서 최대한 오래 버티세요!<br>
+            ⚡ 난이도: 시간이 지날수록 벌이 더 빨리, 더 많이 떨어져요!
+        </div>
+
+        <div class="controls">
+            <button class="control-btn up" onmousedown="startMove('up')" onmouseup="stopMove()" ontouchstart="startMove('up')" ontouchend="stopMove()">↑</button>
+            <button class="control-btn left" onmousedown="startMove('left')" onmouseup="stopMove()" ontouchstart="startMove('left')" ontouchend="stopMove()">←</button>
+            <button class="control-btn down" onmousedown="startMove('down')" onmouseup="stopMove()" ontouchstart="startMove('down')" ontouchend="stopMove()">↓</button>
+            <button class="control-btn right" onmousedown="startMove('right')" onmouseup="stopMove()" ontouchstart="startMove('right')" ontouchend="stopMove()">→</button>
+        </div>
+
+        <button class="start-btn" id="startBtn" onclick="startGame()">게임 시작</button>
+    </div>
+
+    <script>
+        // ===== 첫 번째 게임: 흥부전 방탈출 =====
+        const CFG = {
+            title: "흥부전 방탈출",
+            hint: "다음 중 놀부가 흥부를 도와줄 수 없는 이유를 설명하면서 언급한 동물만 모두 고르면?",
+            buttons: ["쥐","소","돼지","닭","용","뱀","말","개","원숭이","토끼","양","호랑이"],
+            answers: [["닭","개","돼지"]],
+            successMsg: "딩동댕! 정답입니다! 이제 놀부의 이야기를 계속해봅시다.",
+            errorMsg: "땡! 오답입니다. 다시 시도해 보세요."
+        };
+
+        const $title = document.getElementById("q2-title");
+        const $hint = document.getElementById("q2-hint");
+        const $grid = document.getElementById("q2-grid");
+        const $back = document.getElementById("q2-back");
+        const $reset = document.getElementById("q2-reset");
+        const $open = document.getElementById("q2-open");
+        const $ok = document.getElementById("q2-ok");
+        const $err = document.getElementById("q2-err");
+        const $next = document.getElementById("q2-next");
+
+        $title.textContent = CFG.title;
+        $hint.textContent = CFG.hint;
+
+        const pressedValues = [];
+        const pressedButtons = [];
+
+        function hideMessages() { 
+            $ok.style.display = "none"; 
+            $err.style.display = "none"; 
+            $next.style.display = "none"; 
+        }
+
+        function showOk(msg) { 
+            $ok.textContent = msg; 
+            $ok.style.display = "block"; 
+            $next.style.display = "block"; 
+        }
+
+        function showErr(msg) { 
+            $err.textContent = msg; 
+            $err.style.display = "block"; 
+        }
+
+        // 버튼 생성
+        CFG.buttons.forEach(label => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "btn";
+            b.textContent = label;
+            b.dataset.val = label;
+            b.setAttribute("aria-pressed", "false");
+            b.addEventListener("click", () => {
+                if (pressedButtons.includes(b)) {
+                    b.classList.remove("dupe");
+                    void b.offsetWidth;
+                    b.classList.add("dupe");
+                    sfxTap();
+                    return;
+                }
+                pressedValues.push(label);
+                pressedButtons.push(b);
+                b.classList.add("active");
+                b.setAttribute("aria-pressed", "true");
+                sfxTap();
+                hideMessages();
+            });
+            $grid.appendChild(b);
+        });
+
+        // 되돌리기
+        $back.addEventListener("click", () => {
+            if (!pressedValues.length) { 
+                sfxWrong(); 
+                return; 
+            }
+            pressedValues.pop();
+            const btn = pressedButtons.pop();
+            if (btn) { 
+                btn.classList.remove("active"); 
+                btn.setAttribute("aria-pressed", "false"); 
+            }
+            sfxBack();
+            hideMessages();
+        });
+
+        // 다시하기
+        $reset.addEventListener("click", () => {
+            pressedValues.length = 0;
+            pressedButtons.splice(0).forEach(btn => { 
+                btn.classList.remove("active"); 
+                btn.setAttribute("aria-pressed", "false"); 
+            });
+            hideMessages();
+            sfxReset();
+        });
+
+        // 정답 확인
+        $open.addEventListener("click", () => {
+            hideMessages();
+            const typedSet = new Set(pressedValues);
+            const answerSet = new Set(CFG.answers[0]);
+            
+            const isCorrect = typedSet.size === answerSet.size && 
+                            [...typedSet].every(val => answerSet.has(val));
+            
+            if (isCorrect) {
+                showOk(CFG.successMsg);
+                sfxCorrect();
+            } else {
+                showErr(CFG.errorMsg);
+                sfxWrong();
+            }
+        });
+
+        // 다음 게임으로 전환
+        $next.addEventListener("click", () => {
+            const game1 = document.getElementById('game1');
+            const game2 = document.getElementById('game2');
+            
+            game1.classList.add('fade-out');
+            
+            setTimeout(() => {
+                game1.style.display = 'none';
+                game2.style.display = 'block';
+                
+                setTimeout(() => {
+                    game2.classList.add('active');
+                }, 100);
+            }, 800);
+        });
+
+        // ===== Web Audio 효과음 =====
+        let AC;
+        function ctx() { return AC ||= new (window.AudioContext || window.webkitAudioContext)(); }
+        function tone(f, d = 0.18, type = "sine", start = 0, gain = 0.16) {
+            const c = ctx(), t0 = c.currentTime + start, o = c.createOscillator(), g = c.createGain();
+            o.type = type; o.frequency.value = f;
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(gain, t0 + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+            o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + d + 0.02);
+        }
+        function sfxCorrect() { tone(784, 0.16, "sine", 0, 0.18); tone(523.25, 0.16, "sine", 0.16, 0.18); tone(1046.5, 0.20, "sine", 0.32, 0.20); }
+        function sfxWrong() { tone(220, 0.20, "square", 0, 0.18); tone(196, 0.20, "square", 0, 0.10); tone(220, 0.18, "square", 0.22, 0.16); }
+        function sfxBack() { tone(392, 0.08, "triangle", 0, 0.10); }
+        function sfxTap() { tone(880, 0.05, "triangle", 0, 0.08); }
+        function sfxReset() { tone(523.25, 0.07, "sine", 0, 0.08); tone(659.25, 0.07, "sine", 0.08, 0.08); }
+
+        // ===== 두 번째 게임: 놀부의 시련 =====
+        let gameState = {
+            isPlaying: false,
+            score: 0,
+            level: 1,
+            lives: 3,
+            nolbuPosition: { x: 375, y: 330 },
+            punishments: [],
+            gameSpeed: 1,
+            spawnRate: 0.008,
+            moveSpeed: 15
+        };
+
+        let gameArea, nolbu, currentMoveDirection = null, moveInterval = null;
+        const punishmentTypes = ['💀', '🔥', '⚡', '💣', '🗲', '☠️', '👹', '🌪️'];
+
+        function initGame() {
+            gameArea = document.getElementById('gameArea');
+            nolbu = document.getElementById('nolbu');
+            updateDisplay();
+        }
+
+        // 키보드 이벤트
+        document.addEventListener('keydown', function(event) {
+            if (!gameState.isPlaying) return;
+            event.preventDefault();
+            switch(event.key.toLowerCase()) {
+                case 'w':
+                case 'arrowup':
+                    startMove('up');
+                    break;
+                case 's':
+                case 'arrowdown':
+                    startMove('down');
+                    break;
+                case 'a':
+                case 'arrowleft':
+                    startMove('left');
+                    break;
+                case 'd':
+                case 'arrowright':
+                    startMove('right');
+                    break;
+            }
+        });
+
+        document.addEventListener('keyup', function(event) {
+            if (!gameState.isPlaying) return;
+            stopMove();
+        });
+
+        function startMove(direction) {
+            if (!gameState.isPlaying) return;
+            if (currentMoveDirection === direction) return;
+            
+            stopMove();
+            currentMoveDirection = direction;
+            moveNolbu(direction);
+            
+            moveInterval = setInterval(() => {
+                moveNolbu(direction);
+            }, 50);
+        }
+
+        function stopMove() {
+            if (moveInterval) {
+                clearInterval(moveInterval);
+                moveInterval = null;
+            }
+            currentMoveDirection = null;
+        }
+
+        function moveNolbu(direction) {
+            const speed = gameState.moveSpeed;
+            
+            switch(direction) {
+                case 'up':
+                    gameState.nolbuPosition.y = Math.max(25, gameState.nolbuPosition.y - speed);
+                    break;
+                case 'down':
+                    gameState.nolbuPosition.y = Math.min(350, gameState.nolbuPosition.y + speed);
+                    break;
+                case 'left':
+                    gameState.nolbuPosition.x = Math.max(25, gameState.nolbuPosition.x - speed);
+                    break;
+                case 'right':
+                    gameState.nolbuPosition.x = Math.min(gameArea.offsetWidth - 25, gameState.nolbuPosition.x + speed);
+                    break;
+            }
+            
+            nolbu.style.left = (gameState.nolbuPosition.x - 25) + 'px';
+            nolbu.style.top = (gameState.nolbuPosition.y - 25) + 'px';
+            nolbu.style.bottom = 'auto';
+        }
+
+        function startGame() {
+            gameState = {
+                isPlaying: true,
+                score: 0,
+                level: 1,
+                lives: 3,
+                nolbuPosition: { x: gameArea.offsetWidth / 2, y: 350 },
+                punishments: [],
+                gameSpeed: 1,
+                spawnRate: 0.008,
+                moveSpeed: 15
+            };
+            
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('gameOver').style.display = 'none';
+            document.getElementById('gameWin').style.display = 'none';
+            
+            nolbu.style.left = (gameState.nolbuPosition.x - 25) + 'px';
+            nolbu.style.top = (gameState.nolbuPosition.y - 25) + 'px';
+            nolbu.style.bottom = 'auto';
+            
+            updateDisplay();
+            gameLoop();
+        }
+
+        function gameLoop() {
+            if (!gameState.isPlaying) return;
+            
+            if (Math.random() < gameState.spawnRate * gameState.level) {
+                createPunishment();
+            }
+            
+            updatePunishments();
+            
+            if (gameState.score > 0 && gameState.score % 500 === 0) {
+                levelUp();
+            }
+            
+            if (gameState.score >= 3000) {
+                winGame();
+                return;
+            }
+            
+            gameState.score += 1;
+            updateDisplay();
+            
+            requestAnimationFrame(gameLoop);
+        }
+
+        function createPunishment() {
+            const punishment = document.createElement('div');
+            punishment.className = 'punishment';
+            punishment.textContent = punishmentTypes[Math.floor(Math.random() * punishmentTypes.length)];
+            punishment.style.left = Math.random() * (gameArea.offsetWidth - 40) + 'px';
+            punishment.style.animationDuration = (3 - gameState.gameSpeed * 0.2) + 's';
+            
+            gameArea.appendChild(punishment);
+            gameState.punishments.push({
+                element: punishment,
+                x: parseInt(punishment.style.left),
+                y: -50,
+                speed: 2 + gameState.gameSpeed
+            });
+
+            punishment.addEventListener('animationend', () => {
+                if (punishment.parentNode) {
+                    punishment.remove();
+                    gameState.punishments = gameState.punishments.filter(p => p.element !== punishment);
+                }
+            });
+        }
+
+        function updatePunishments() {
+            for (let i = gameState.punishments.length - 1; i >= 0; i--) {
+                const punishment = gameState.punishments[i];
+                
+                const rect = punishment.element.getBoundingClientRect();
+                const gameAreaRect = gameArea.getBoundingClientRect();
+                
+                punishment.x = rect.left - gameAreaRect.left;
+                punishment.y = rect.top - gameAreaRect.top;
+                
+                const punishmentCenter = {
+                    x: punishment.x + 20,
+                    y: punishment.y + 20
+                };
+                
+                const nolbuHead = {
+                    x: gameState.nolbuPosition.x - 12,
+                    y: gameState.nolbuPosition.y - 25,
+                    width: 24,
+                    height: 20
+                };
+                
+                if (punishmentCenter.x >= nolbuHead.x && 
+                    punishmentCenter.x <= nolbuHead.x + nolbuHead.width &&
+                    punishmentCenter.y >= nolbuHead.y && 
+                    punishmentCenter.y <= nolbuHead.y + nolbuHead.height) {
+                    
+                    punishment.element.remove();
+                    gameState.punishments.splice(i, 1);
+                    
+                    gameState.lives--;
+                    playHitSound();
+                    
+                    if (gameState.lives <= 0) {
+                        endGame();
+                    }
+                    continue;
+                }
+                
+                if (punishment.y > 450) {
+                    punishment.element.remove();
+                    gameState.punishments.splice(i, 1);
+                }
+            }
+        }
+
+        function levelUp() {
+            gameState.level++;
+            gameState.gameSpeed = Math.min(2.5, gameState.gameSpeed + 0.15);
+            gameState.spawnRate = Math.min(0.05, gameState.spawnRate + 0.008);
+            playLevelUpSound();
+        }
+
+        function endGame() {
+            gameState.isPlaying = false;
+            stopMove();
+            gameState.punishments.forEach(p => p.element.remove());
+            gameState.punishments = [];
+            
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('gameOver').style.display = 'block';
+            
+            playGameOverSound();
+        }
+
+        function winGame() {
+            gameState.isPlaying = false;
+            stopMove();
+            
+            gameState.punishments.forEach(p => p.element.remove());
+            gameState.punishments = [];
+            
+            document.getElementById('winScore').textContent = gameState.score;
+            document.getElementById('gameWin').style.display = 'block';
+            
+            playWinSound();
+        }
+
+        function restartGame() {
+            document.getElementById('gameOver').style.display = 'none';
+            document.getElementById('gameWin').style.display = 'none';
+            document.getElementById('startBtn').style.display = 'inline-block';
+            startGame();
+        }
+
+        function updateDisplay() {
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('level').textContent = gameState.level;
+            document.getElementById('lives').textContent = '❤️'.repeat(gameState.lives);
+        }
+
+        // 효과음 함수들
+        function playHitSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.3);
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+        }
+
+        function playLevelUpSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(523, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(659, audioContext.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(784, audioContext.currentTime + 0.2);
+                
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.4);
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+        }
+
+        function playGameOverSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 1);
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 1);
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+        }
+
+        function playWinSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const notes = [523, 659, 784, 1047];
+                
+                notes.forEach((freq, index) => {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.setValueAtTime(freq, audioContext.currentTime + index * 0.3);
+                    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime + index * 0.3);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + index * 0.3 + 0.5);
+                    
+                    oscillator.start(audioContext.currentTime + index * 0.3);
+                    oscillator.stop(audioContext.currentTime + index * 0.3 + 0.5);
+                });
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+        }
+
+        // 터치 이벤트 방지
+        document.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+        }, { passive: false });
+
+        document.addEventListener('touchmove', function(e) {
+            e.preventDefault();
+        }, { passive: false });
+
+        // 게임 초기화
+        window.addEventListener('load', initGame);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'978cf0a3f67c327d',t:'MTc1NjgxNTQwMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
